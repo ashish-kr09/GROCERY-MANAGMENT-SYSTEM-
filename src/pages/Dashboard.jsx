@@ -63,45 +63,47 @@ export default function Dashboard() {
         }
       />
 
-      <div className="stat-grid">
-        <StatCard icon="💰" label="Total sales" value={money(stats.totalSales, sym)} sub={`${bills.length} bills`} tone="teal" />
-        <StatCard icon="📈" label="Today's sales" value={money(stats.todaySales, sym)} sub={`${stats.todayBills} bills today`} tone="green" />
-        <StatCard icon="👥" label="Customers" value={customers.length} sub="active records" tone="blue" onClick={() => navigate('/customers')} />
-        <StatCard icon="📦" label="Products" value={products.length} sub={`${lowStockProducts.length} low on stock`} tone="amber" onClick={() => navigate('/products')} />
-        <StatCard icon="⏳" label="Outstanding dues" value={money(stats.outstanding, sym)} sub="unpaid balances" tone="rose" />
-        <StatCard icon="🧾" label="Avg. bill value" value={money(stats.avgBill, sym)} sub="per invoice" tone="violet" />
-      </div>
-
-      <div className="grid-2">
-        <div className="card">
-          <div className="card-head">
-            <h3>Sales · last 14 days</h3>
-            <span className="muted">{sym}</span>
-          </div>
-          <BarChart data={salesSeries} height={190} valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
+      <section className="orbid-dark-band">
+        <div className="stat-grid">
+          <StatCard icon="💰" label="Total sales" value={money(stats.totalSales, sym)} sub={`${bills.length} bills`} tone="teal" />
+          <StatCard icon="📈" label="Today's sales" value={money(stats.todaySales, sym)} sub={`${stats.todayBills} bills today`} tone="green" />
+          <StatCard icon="👥" label="Customers" value={customers.length} sub="active records" tone="blue" onClick={() => navigate('/customers')} />
+          <StatCard icon="📦" label="Products" value={products.length} sub={`${lowStockProducts.length} low on stock`} tone="amber" onClick={() => navigate('/products')} />
+          <StatCard icon="⏳" label="Outstanding dues" value={money(stats.outstanding, sym)} sub="unpaid balances" tone="rose" />
+          <StatCard icon="🧾" label="Avg. bill value" value={money(stats.avgBill, sym)} sub="per invoice" tone="violet" />
         </div>
 
-        <div className="card">
-          <div className="card-head">
-            <h3>Top products</h3>
-            <Link to="/reports" className="link">Reports →</Link>
+        <div className="grid-2">
+          <div className="card card-orbid-chart">
+            <div className="card-head">
+              <h3>Sales · last 14 days</h3>
+              <span className="muted">{sym}</span>
+            </div>
+            <BarChart data={salesSeries} height={190} color="#E5E5E5" valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
           </div>
-          {topProducts.length === 0 ? (
-            <p className="muted">No sales yet.</p>
-          ) : (
-            <ul className="rank-list">
-              {topProducts.map((p, i) => (
-                <li key={p.name}>
-                  <span className="rank-num">{i + 1}</span>
-                  <span className="rank-name">{p.name}</span>
-                  <span className="rank-meta muted">{p.qty} sold</span>
-                  <span className="rank-value">{money(p.revenue, sym)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+
+          <div className="card card-navy-glass">
+            <div className="card-head">
+              <h3>Top products</h3>
+              <Link to="/reports" className="link">Reports →</Link>
+            </div>
+            {topProducts.length === 0 ? (
+              <p className="muted">No sales yet.</p>
+            ) : (
+              <ul className="rank-list">
+                {topProducts.map((p, i) => (
+                  <li key={p.name}>
+                    <span className="rank-num">{i + 1}</span>
+                    <span className="rank-name">{p.name}</span>
+                    <span className="rank-meta muted">{p.qty} sold</span>
+                    <span className="rank-value">{money(p.revenue, sym)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
 
       <div className="grid-2">
         <div className="card">

@@ -117,19 +117,21 @@ export default function Reports() {
         }
       />
 
-      <div className="stat-grid">
-        <StatCard icon="💰" label="Total sales" value={money(summary.total, sym)} sub={`${summary.count} bills`} tone="teal" />
-        <StatCard icon="🧾" label="Avg. bill" value={money(summary.avg, sym)} tone="violet" />
-        <StatCard icon="🧮" label="Tax collected" value={money(summary.tax, sym)} tone="blue" />
-        <StatCard icon="🏷️" label="Discounts given" value={money(summary.discount, sym)} tone="amber" />
-        <StatCard icon="✅" label="Collected" value={money(summary.paid, sym)} tone="green" />
-        <StatCard icon="⏳" label="Outstanding" value={money(summary.balance, sym)} tone="rose" />
-      </div>
+      <section className="orbid-dark-band">
+        <div className="stat-grid">
+          <StatCard icon="💰" label="Total sales" value={money(summary.total, sym)} sub={`${summary.count} bills`} tone="teal" />
+          <StatCard icon="🧾" label="Avg. bill" value={money(summary.avg, sym)} tone="violet" />
+          <StatCard icon="🧮" label="Tax collected" value={money(summary.tax, sym)} tone="blue" />
+          <StatCard icon="🏷️" label="Discounts given" value={money(summary.discount, sym)} tone="amber" />
+          <StatCard icon="✅" label="Collected" value={money(summary.paid, sym)} tone="green" />
+          <StatCard icon="⏳" label="Outstanding" value={money(summary.balance, sym)} tone="rose" />
+        </div>
 
-      <div className="card">
-        <div className="card-head"><h3>Sales over time</h3></div>
-        <BarChart data={series} height={220} valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
-      </div>
+        <div className="card card-orbid-chart">
+          <div className="card-head"><h3>Sales over time</h3></div>
+          <BarChart data={series} height={220} color="#E5E5E5" valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
+        </div>
+      </section>
 
       <div className="grid-2">
         <div className="card">
