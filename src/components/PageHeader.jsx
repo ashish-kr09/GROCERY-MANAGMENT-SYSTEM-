@@ -1,25 +1,13 @@
-// Renders trailing word in editorial italic serif without altering text content.
-function renderEditorialTitle(title) {
-  if (typeof title !== 'string') return title
-  const idx = title.lastIndexOf(' ')
-  if (idx === -1) return title
+export default function PageHeader({ title, subtitle, actions, icon, eyebrow }) {
   return (
-    <>
-      {title.slice(0, idx)}{' '}
-      <em className="serif-italic">{title.slice(idx + 1)}</em>
-    </>
-  )
-}
-
-export default function PageHeader({ title, subtitle, actions, icon }) {
-  return (
-    <section className="page-header orbid-hero-band no-print">
+    <section className="page-header kede-hero no-print">
       <div className="page-header-text">
-        <h1 className="page-title">
-          {icon && <span className="page-icon">{icon}</span>}
-          <span>{renderEditorialTitle(title)}</span>
-        </h1>
-        {subtitle && <p className="page-subtitle">{subtitle}</p>}
+        {icon && <span className="page-icon">{icon}</span>}
+        <div>
+          {eyebrow && <div className="page-eyebrow">{eyebrow}</div>}
+          <h1 className="page-title">{title}</h1>
+          {subtitle && <p className="page-subtitle">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="page-actions">{actions}</div>}
     </section>

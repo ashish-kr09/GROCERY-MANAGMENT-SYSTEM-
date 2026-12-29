@@ -1,15 +1,24 @@
 import { useState } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
+import { StoreLogoIcon, NavSvgIcon } from './CategoryIcons'
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: '▦', end: true },
-  { to: '/customers', label: 'Customers', icon: '👥' },
-  { to: '/products', label: 'Inventory', icon: '📦' },
-  { to: '/billing', label: 'New Bill', icon: '🧾' },
-  { to: '/bills', label: 'Bills', icon: '📄' },
-  { to: '/reports', label: 'Reports', icon: '📊' },
-  { to: '/settings', label: 'Settings', icon: '⚙' },
+  { to: '/', label: 'Home', end: true },
+  { to: '/products', label: 'Inventory' },
+  { to: '/billing', label: 'Billing' },
+  { to: '/customers', label: 'Customers' },
+  { to: '/bills', label: 'Bills' },
+  { to: '/reports', label: 'Reports' },
+  { to: '/settings', label: 'Settings' },
+]
+
+const BOTTOM_TABS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/products', label: 'Stock' },
+  { to: '/billing', label: 'Bill' },
+  { to: '/customers', label: 'People' },
+  { to: '/bills', label: 'Orders' },
 ]
 
 export default function Layout() {
@@ -24,32 +33,34 @@ export default function Layout() {
     if (location.pathname.startsWith('/products')) return 'Inventory'
     if (location.pathname.startsWith('/billing')) return 'Billing'
     if (location.pathname.startsWith('/bills')) return 'Bills'
-    return item ? item.label : 'Dashboard'
+    return item ? item.label : 'Home'
   })()
 
   return (
     <div className={`app-shell ${mobileOpen ? 'nav-open' : ''}`}>
-      {/* Orbid 3-Zone Floating Header */}
-      <header className="orbid-header no-print">
-        <div className="orbid-header-inner">
-          <div className="orbid-header-left">
+      {/* Kede Clean Top Header */}
+      <header className="kede-header no-print">
+        <div className="kede-header-inner">
+          <div className="kede-header-left">
             <button
-              className="icon-btn menu-btn"
+              className="kede-circle-btn menu-btn"
               onClick={() => setMobileOpen((o) => !o)}
               aria-label="Toggle menu"
             >
               ☰
             </button>
-            <Link to="/" className="brand-pill" title={pageTitle}>
-              <span className="brand-mark">🛒</span>
+            <Link to="/" className="kede-brand" title={pageTitle}>
+              <span className="kede-logo-badge">
+                <StoreLogoIcon size={21} />
+              </span>
               <span className="brand-text">
                 <span className="brand-name">{settings.shopName}</span>
-                <span className="brand-sub">Grocery Management</span>
+                <span className="brand-sub">Fresh Grocery Manager</span>
               </span>
             </Link>
           </div>
 
-          <nav className="nav-pill" aria-label="Primary">
+          <nav className="kede-nav" aria-label="Primary">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
@@ -67,18 +78,17 @@ export default function Layout() {
             ))}
           </nav>
 
-          <div className="orbid-header-right">
+          <div className="kede-header-right">
             <button
-              className="icon-btn theme-btn"
+              className="kede-circle-btn"
               onClick={() => setTheme(dark ? 'light' : 'dark')}
               aria-label="Toggle dark mode"
-              title="Toggle dark mode"
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {dark ? '☀️' : '🌙'}
             </button>
-            <Link to="/billing" className="btn btn-orbid-cta">
+            <Link to="/billing" className="btn-kede-cta">
               <span>+ New Bill</span>
-              <span className="cta-arrow" aria-hidden="true">↪</span>
             </Link>
           </div>
         </div>
@@ -87,14 +97,16 @@ export default function Layout() {
       {/* Mobile slide-over drawer */}
       <aside className="mobile-drawer no-print" aria-label="Mobile navigation">
         <div className="drawer-head">
-          <div className="brand-pill flat">
-            <span className="brand-mark">🛒</span>
+          <div className="kede-brand">
+            <span className="kede-logo-badge">
+              <StoreLogoIcon size={20} />
+            </span>
             <span className="brand-text">
               <span className="brand-name">{settings.shopName}</span>
-              <span className="brand-sub">Grocery Management</span>
+              <span className="brand-sub">Fresh Grocery Manager</span>
             </span>
           </div>
-          <button className="icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu">×</button>
+          <button className="kede-circle-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu">×</button>
         </div>
         <nav className="drawer-nav">
           {NAV.map((n) => (
@@ -105,7 +117,7 @@ export default function Layout() {
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               onClick={() => setMobileOpen(false)}
             >
-              <span className="nav-icon">{n.icon}</span>
+              <NavSvgIcon route={n.to} size={17} />
               <span className="nav-label">{n.label}</span>
               {n.to === '/customers' && customers.length > 0 && <span className="nav-badge">{customers.length}</span>}
               {n.to === '/products' && lowStockProducts.length > 0 && (
@@ -116,8 +128,8 @@ export default function Layout() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <Link to="/billing" className="btn btn-primary btn-block" onClick={() => setMobileOpen(false)}>
-            + New Bill <span className="cta-arrow" aria-hidden="true">↪</span>
+          <Link to="/billing" className="btn btn-primary btn-block btn-lg" onClick={() => setMobileOpen(false)}>
+            + New Bill
           </Link>
         </div>
       </aside>
@@ -130,10 +142,25 @@ export default function Layout() {
         </main>
 
         <footer className="app-footer no-print">
-          <span>{settings.shopName}</span>
+          <span><strong>{settings.shopName}</strong> · Fresh Grocery Management</span>
           <span className="muted">Offline-first · data stays in your browser</span>
         </footer>
       </div>
+
+      {/* Kede-style 5-Tab Bottom Navigation on Mobile */}
+      <nav className="kede-bottom-nav no-print" aria-label="Quick navigation">
+        {BOTTOM_TABS.map((tab) => (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) => `kede-tab-item ${isActive ? 'active' : ''}`}
+          >
+            <NavSvgIcon route={tab.to} size={20} />
+            <span>{tab.label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }
