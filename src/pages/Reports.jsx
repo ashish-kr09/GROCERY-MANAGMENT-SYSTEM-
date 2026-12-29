@@ -40,7 +40,6 @@ export default function Reports() {
     const days = range === 'all'
       ? [...new Set(bills.map((b) => b.date))].sort()
       : lastNDays(Number(range))
-    // for long ranges, bucket by week
     let keys = days
     if (days.length > 40) {
       const weeks = new Map()
@@ -104,44 +103,46 @@ export default function Reports() {
   return (
     <div className="page">
       <PageHeader
+        eyebrow="Store Analytics"
         title="Reports"
-        subtitle="Sales insights, top products & customers"
+        subtitle="Sales insights, top products, loyal customers & payment split"
         icon="📊"
         actions={
           <>
-            <select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range">
+            <select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range" style={{ width: 'auto', borderRadius: 9999 }}>
               {RANGES.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
             </select>
-            <button className="btn btn-ghost" onClick={exportSummary}>⬇ Export</button>
+            <button className="btn btn-primary" onClick={exportSummary}>⬇ Export CSV</button>
           </>
         }
       />
 
-      <section className="orbid-dark-band">
-        <div className="stat-grid">
-          <StatCard icon="💰" label="Total sales" value={money(summary.total, sym)} sub={`${summary.count} bills`} tone="teal" />
-          <StatCard icon="🧾" label="Avg. bill" value={money(summary.avg, sym)} tone="violet" />
-          <StatCard icon="🧮" label="Tax collected" value={money(summary.tax, sym)} tone="blue" />
-          <StatCard icon="🏷️" label="Discounts given" value={money(summary.discount, sym)} tone="amber" />
-          <StatCard icon="✅" label="Collected" value={money(summary.paid, sym)} tone="green" />
-          <StatCard icon="⏳" label="Outstanding" value={money(summary.balance, sym)} tone="rose" />
-        </div>
+      <div className="stat-grid">
+        <StatCard icon="💰" label="Total sales" value={money(summary.total, sym)} sub={`${summary.count} bills`} tone="green" />
+        <StatCard icon="🧾" label="Avg. bill" value={money(summary.avg, sym)} tone="violet" />
+        <StatCard icon="🧮" label="Tax collected" value={money(summary.tax, sym)} tone="blue" />
+        <StatCard icon="🏷️" label="Discounts" value={money(summary.discount, sym)} tone="amber" />
+        <StatCard icon="✅" label="Collected" value={money(summary.paid, sym)} tone="green" />
+        <StatCard icon="⏳" label="Outstanding" value={money(summary.balance, sym)} tone="rose" />
+      </div>
 
-        <div className="card card-orbid-chart">
-          <div className="card-head"><h3>Sales over time</h3></div>
-          <BarChart data={series} height={220} color="#E5E5E5" valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
+      <div className="card">
+        <div className="card-head">
+          <h3>Sales Over Time</h3>
+          <span className="badge badge-green">{RANGES.find((r) => r.key === range)?.label}</span>
         </div>
-      </section>
+        <BarChart data={series} height={220} color="#55B915" valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
+      </div>
 
       <div className="grid-2">
         <div className="card">
-          <div className="card-head"><h3>Top products</h3><span className="muted small">by revenue</span></div>
+          <div className="card-head"><h3>Top Products</h3><span className="badge badge-green">by revenue</span></div>
           {topProducts.length === 0 ? <p className="muted">No sales in range.</p> : (
             <div className="table-wrap">
               <table className="table compact">
                 <thead><tr><th>Product</th><th className="ta-r">Qty</th><th className="ta-r">Revenue</th></tr></thead>
                 <tbody>{topProducts.slice(0, 10).map((p) => (
-                  <tr key={p.name}><td>{p.name}</td><td className="ta-r muted">{Math.round(p.qty * 100) / 100}</td><td className="ta-r strong">{money(p.revenue, sym)}</td></tr>
+                  <tr key={p.name}><td className="strong">{p.name}</td><td className="ta-r muted">{Math.round(p.qty * 100) / 100}</td><td className="ta-r"><span className="price-pill">{money(p.revenue, sym)}</span></td></tr>
                 ))}</tbody>
               </table>
             </div>
@@ -149,13 +150,13 @@ export default function Reports() {
         </div>
 
         <div className="card">
-          <div className="card-head"><h3>Top customers</h3><span className="muted small">by spend</span></div>
+          <div className="card-head"><h3>Top Customers</h3><span className="badge badge-green">by spend</span></div>
           {topCustomers.length === 0 ? <p className="muted">No sales in range.</p> : (
             <div className="table-wrap">
               <table className="table compact">
                 <thead><tr><th>Customer</th><th className="ta-r">Bills</th><th className="ta-r">Spent</th></tr></thead>
                 <tbody>{topCustomers.slice(0, 10).map((c) => (
-                  <tr key={c.name}><td>{c.name}</td><td className="ta-r muted">{c.count}</td><td className="ta-r strong">{money(c.revenue, sym)}</td></tr>
+                  <tr key={c.name}><td className="strong">{c.name}</td><td className="ta-r muted">{c.count}</td><td className="ta-r strong">{money(c.revenue, sym)}</td></tr>
                 ))}</tbody>
               </table>
             </div>
@@ -164,8 +165,8 @@ export default function Reports() {
       </div>
 
       <div className="card">
-        <div className="card-head"><h3>Payment methods</h3></div>
-        <BarChart data={byPayment} height={180} color="var(--accent)" valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
+        <div className="card-head"><h3>Payment Methods</h3></div>
+        <BarChart data={byPayment} height={180} color="#48A20F" valueFormat={(v) => (v ? money(v, sym).replace(/\.00$/, '') : '')} />
       </div>
     </div>
   )

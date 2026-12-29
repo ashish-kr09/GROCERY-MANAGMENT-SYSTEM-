@@ -61,10 +61,10 @@ export default function CustomerDetail() {
       />
 
       <div className="stat-grid">
-        <div className="stat-card tone-blue"><div className="stat-icon">🧾</div><div className="stat-body"><div className="stat-value">{stats.billCount}</div><div className="stat-label">Total bills</div></div></div>
-        <div className="stat-card tone-teal"><div className="stat-icon">💰</div><div className="stat-body"><div className="stat-value">{money(stats.totalSpent, sym)}</div><div className="stat-label">Total spent</div></div></div>
-        <div className="stat-card tone-green"><div className="stat-icon">✅</div><div className="stat-body"><div className="stat-value">{money(stats.totalPaid, sym)}</div><div className="stat-label">Total paid</div></div></div>
-        <div className="stat-card tone-rose"><div className="stat-icon">⏳</div><div className="stat-body"><div className="stat-value">{money(stats.balance, sym)}</div><div className="stat-label">Outstanding</div></div></div>
+        <div className="stat-card tone-blue"><div className="stat-top"><span className="stat-label">Total bills</span><span className="stat-icon-pill">🧾</span></div><div className="stat-body"><div className="stat-value">{stats.billCount}</div></div></div>
+        <div className="stat-card tone-teal"><div className="stat-top"><span className="stat-label">Total spent</span><span className="stat-icon-pill">💰</span></div><div className="stat-body"><div className="stat-value">{money(stats.totalSpent, sym)}</div></div></div>
+        <div className="stat-card tone-green"><div className="stat-top"><span className="stat-label">Total paid</span><span className="stat-icon-pill">✅</span></div><div className="stat-body"><div className="stat-value">{money(stats.totalPaid, sym)}</div></div></div>
+        <div className="stat-card tone-rose"><div className="stat-top"><span className="stat-label">Outstanding</span><span className="stat-icon-pill">⏳</span></div><div className="stat-body"><div className="stat-value">{money(stats.balance, sym)}</div></div></div>
       </div>
 
       <div className="grid-2">

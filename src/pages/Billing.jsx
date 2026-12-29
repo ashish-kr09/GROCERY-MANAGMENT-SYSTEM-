@@ -10,7 +10,6 @@ import { computeTotals, nextInvoiceNo, paymentStatus, lineTotal, itemGross, item
 
 const PAYMENT_METHODS = ['Cash', 'Card', 'UPI', 'Bank Transfer', 'Wallet', 'Other']
 
-// Quick-add accessory presets shown under each bill item.
 const ACCESSORY_PRESETS = [
   'Shopping Bag', 'Paper Bag', 'Gift Wrap', 'Cutlery Set', 'Ice Bag',
   'Silica Gel Pack', 'Sticker / Label', 'Carry Box', 'Free Sample', 'Reusable Bag',
@@ -52,7 +51,6 @@ export default function Billing() {
   const [terms, setTerms] = useState('')
   const [errors, setErrors] = useState({})
 
-  // ---- prefill when editing ----
   useEffect(() => {
     if (!editing) return
     setCustomerId(editing.customerId || '')
@@ -95,7 +93,6 @@ export default function Billing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editId])
 
-  // ---- totals ----
   const cleanItems = useMemo(
     () =>
       items
@@ -124,7 +121,6 @@ export default function Billing() {
   const effectivePaid = paidTouched ? Math.max(0, num(amountPaid)) : totals.total
   const { status: payStatus, balance } = paymentStatus(totals.total, effectivePaid)
 
-  // ---- stock availability (base products + accessory products) ----
   const stockWarnings = useMemo(() => {
     const restored = new Map()
     const addNeeded = (m, pid, qty) => { if (pid) m.set(pid, (m.get(pid) || 0) + num(qty)) }
@@ -149,7 +145,6 @@ export default function Billing() {
     return warns
   }, [cleanItems, products, editing])
 
-  // ---- item editing ----
   const setItem = (itemId, key, value) =>
     setItems((list) => list.map((it) => (it.id === itemId ? { ...it, [key]: value } : it)))
 
@@ -177,10 +172,8 @@ export default function Billing() {
       list.map((it) => (it.id === itemId ? { ...it, qty: Math.max(0, round2(num(it.qty) + delta)) } : it)),
     )
 
-  // ---- accessory editing ----
   const addAccessory = (itemId, presetName = '') => {
     const acc = { ...emptyAccessory(), name: presetName }
-    // if a matching accessory product exists in inventory, link it
     if (presetName) {
       const p = products.find((x) => x.name.toLowerCase() === presetName.toLowerCase())
       if (p) {
@@ -235,7 +228,6 @@ export default function Billing() {
 
   const accessoryProducts = useMemo(() => products.filter((p) => p.isAccessory), [products])
 
-  // ---- quick add customer ----
   const handleQuickAdd = (data) => {
     const c = addCustomer(data)
     setCustomerId(c.id)
@@ -243,7 +235,6 @@ export default function Billing() {
     toast.success(`Customer "${data.name}" added`)
   }
 
-  // ---- submit ----
   const validate = () => {
     const errs = {}
     if (cleanItems.length === 0) errs.items = 'Add at least one item with a name.'
@@ -334,20 +325,39 @@ export default function Billing() {
   return (
     <div className="page">
       <PageHeader
-        title={editing ? `Edit ${editing.invoiceNo}` : 'New Bill'}
-        subtitle="Create a grocery invoice — pick a customer, add items + extra accessories, take payment."
-        icon="🧾"
+        eyebrow="Checkout & Invoicing"
+        title={editing ? `Edit ${editing.invoiceNo}` : 'Shopping Cart & Bill'}
+        subtitle="Select customer, adjust items with quick steppers, choose payment method & save."
+        icon="🛒"
         actions={
           editing ? <button className="btn btn-ghost" onClick={() => navigate(`/bills/${editing.id}`)}>← Back</button> : null
         }
       />
 
+      {/* Kede-style Checkout Stepper */}
+      <div className="kede-stepper no-print" aria-label="Billing steps">
+        <div className={`kede-step ${customerId || walkInName ? 'done' : 'active'}`}>
+          <span className="kede-step-dot">1</span>
+          <span>Customer &amp; Details</span>
+        </div>
+        <div className="kede-step-line" aria-hidden="true" />
+        <div className={`kede-step ${cleanItems.length > 0 ? 'done' : ''}`}>
+          <span className="kede-step-dot">2</span>
+          <span>Cart Items ({cleanItems.length})</span>
+        </div>
+        <div className="kede-step-line" aria-hidden="true" />
+        <div className="kede-step active">
+          <span className="kede-step-dot">3</span>
+          <span>Payment ({paymentMethod})</span>
+        </div>
+      </div>
+
       <form onSubmit={handleSave} className="billing-layout">
-        {/* LEFT: customer + meta */}
+        {/* LEFT: customer + meta + items */}
         <div className="billing-main">
           {/* Customer */}
           <div className="card">
-            <div className="card-head"><h3>👤 Customer</h3></div>
+            <div className="card-head"><h3>Customer</h3></div>
             <div className="form-grid">
               <div className="field span-2">
                 <label>Customer</label>
@@ -356,7 +366,7 @@ export default function Billing() {
                     <option value="">— Walk-in customer —</option>
                     {customers.map((c) => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : ''}</option>)}
                   </select>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQuickAddOpen(true)}>+ New</button>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setQuickAddOpen(true)}>+ New</button>
                 </div>
               </div>
 
@@ -393,9 +403,9 @@ export default function Billing() {
             </div>
           </div>
 
-          {/* Invoice meta */}
+          {/* Invoice meta + Kede Payment Method Pills */}
           <div className="card">
-            <div className="card-head"><h3>🧾 Invoice details</h3></div>
+            <div className="card-head"><h3>Invoice &amp; Payment Method</h3></div>
             <div className="form-grid three">
               <div className="field">
                 <label>Invoice no.</label>
@@ -409,11 +419,22 @@ export default function Billing() {
                 <label>Due date</label>
                 <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
               </div>
-              <div className="field">
-                <label>Payment method</label>
-                <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                  {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
+            </div>
+            <div className="field" style={{ marginTop: 14 }}>
+              <label>Payment method</label>
+              <div className="payment-pills" role="radiogroup" aria-label="Payment method">
+                {PAYMENT_METHODS.map((m) => (
+                  <button
+                    type="button"
+                    key={m}
+                    role="radio"
+                    aria-checked={paymentMethod === m}
+                    className={`payment-pill ${paymentMethod === m ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod(m)}
+                  >
+                    {m}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -421,8 +442,8 @@ export default function Billing() {
           {/* Items */}
           <div className="card">
             <div className="card-head">
-              <h3>🛒 Items &amp; extra accessories</h3>
-              <button type="button" className="btn btn-sm btn-primary" onClick={addItem}>+ Add item</button>
+              <h3>Cart Items &amp; Extra Accessories</h3>
+              <button type="button" className="btn btn-sm btn-primary" onClick={addItem}>+ Add Item</button>
             </div>
 
             {errors.items && <div className="field-error banner">{errors.items}</div>}
@@ -470,11 +491,10 @@ export default function Billing() {
                       />
                       {prod && num(it.qty) > num(prod.stock) && <span className="small text-warn">only {prod.stock} {prod.unit} in stock</span>}
 
-                      {/* ---------- extra accessories ---------- */}
                       <div className="accessory-section">
                         <div className="accessory-head">
                           <span className="accessory-title">🎁 Extra accessories</span>
-                          {accTotal > 0 && <span className="muted small">+{money(accTotal, sym)}</span>}
+                          {accTotal > 0 && <span className="badge badge-green">+{money(accTotal, sym)}</span>}
                         </div>
 
                         {accs.map((a) => {
@@ -570,7 +590,7 @@ export default function Billing() {
                       />
                     </div>
                     <div className="col-total ta-r strong">
-                      {money(total, sym)}
+                      <span className="price-pill">{money(total, sym)}</span>
                       {(disc > 0 || accTotal > 0) && (
                         <div className="muted small total-breakdown">
                           {money(gross, sym)}{disc > 0 ? ` − ${money(disc, sym)}` : ''}{accTotal > 0 ? ` + ${money(accTotal, sym)}` : ''}
@@ -596,7 +616,7 @@ export default function Billing() {
 
           {/* Notes */}
           <div className="card">
-            <div className="card-head"><h3>📝 Notes &amp; terms</h3></div>
+            <div className="card-head"><h3>Notes &amp; Terms</h3></div>
             <div className="form-grid">
               <div className="field">
                 <label>Notes for this bill</label>
@@ -610,17 +630,29 @@ export default function Billing() {
           </div>
         </div>
 
-        {/* RIGHT: summary + payment */}
+        {/* RIGHT: Kede Checkout Summary Panel */}
         <aside className="billing-side">
           <div className="card summary-card">
-            <div className="card-head"><h3>💰 Summary</h3></div>
+            <div className="kede-indigo-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <div className="label-up">Order Total</div>
+                  <div className="kede-indigo-amount">{money(totals.total, sym)}</div>
+                  <div className="small muted">{paymentMethod} · {cleanItems.length} item{cleanItems.length === 1 ? '' : 's'}</div>
+                </div>
+                <div className="kede-card-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                </div>
+              </div>
+            </div>
 
-            <div className="form-grid">
+            <div className="form-grid" style={{ marginTop: 6 }}>
               <div className="field">
                 <label>Discount</label>
                 <div className="input-row">
                   <input type="number" min="0" step="0.01" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} style={{ flex: 1 }} />
-                  <select value={discountType} onChange={(e) => setDiscountType(e.target.value)} style={{ width: 90 }}>
+                  <select value={discountType} onChange={(e) => setDiscountType(e.target.value)} style={{ width: 82 }}>
                     <option value="flat">{sym}</option>
                     <option value="percent">%</option>
                   </select>
@@ -650,7 +682,7 @@ export default function Billing() {
               <div className="summary-row total"><span>Total</span><span>{money(totals.total, sym)}</span></div>
             </div>
 
-            <div className="form-grid" style={{ marginTop: 14 }}>
+            <div className="form-grid" style={{ marginTop: 6 }}>
               <div className="field span-2">
                 <label>Amount paid {sym}</label>
                 <input
@@ -674,7 +706,7 @@ export default function Billing() {
             </div>
 
             <div className="billing-actions">
-              <button type="submit" className="btn btn-primary btn-block btn-lg">{editing ? '💾 Save changes' : '💾 Save bill'}</button>
+              <button type="submit" className="btn btn-primary btn-block btn-lg">{editing ? 'Save Changes' : 'Save Bill'}</button>
               {!editing && <button type="button" className="btn btn-ghost btn-block" onClick={resetForm}>Reset</button>}
             </div>
           </div>
